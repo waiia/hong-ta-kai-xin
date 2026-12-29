@@ -1,0 +1,640 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>哄女朋友开心小游戏</title>
+<style>
+  button { min-height: 2.25rem; }
+  body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+</style>
+<style>
+  :root{
+    --bg1:#ffe3ee; --bg2:#e7dcff; --card:#ffffff; --ink:#4a2545; --muted:#9a6b8f;
+    --accent:#ff5d8f; --accent2:#ff8fab; --purple:#8b6fd8; --gold:#ffb703;
+    --arena1:#fff5f8; --arena2:#ffe0ec; --line:#ffd3e2; --shadow:0 18px 40px rgba(214,90,140,.22);
+    --bubble:#ffffff;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg1:#2b1530; --bg2:#1d1433; --card:#38203d; --ink:#ffe9f3; --muted:#d3a8c4;
+      --accent:#ff7096; --accent2:#ff8fab; --purple:#b79ced; --gold:#ffcf56;
+      --arena1:#40244a; --arena2:#55284e; --line:#5d3558; --shadow:0 18px 40px rgba(0,0,0,.45);
+      --bubble:#4a2a4e;
+    }
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"PingFang SC","Microsoft YaHei",system-ui,-apple-system,sans-serif;
+    color:var(--ink);
+    background:
+      radial-gradient(circle at 12% 8%, rgba(255,255,255,.55) 0 6px, transparent 7px),
+      radial-gradient(circle at 88% 16%, rgba(255,255,255,.45) 0 5px, transparent 6px),
+      radial-gradient(circle at 78% 82%, rgba(255,255,255,.4) 0 7px, transparent 8px),
+      linear-gradient(160deg,var(--bg1),var(--bg2));
+    min-height:100dvh;
+    overflow-x:hidden;
+  }
+  .wrap{max-width:600px;margin:0 auto;padding:14px 14px 28px}
+  h1{
+    font-family:"ZCOOL KuaiLe","PingFang SC",sans-serif;
+    font-size:clamp(28px,7vw,40px);line-height:1.15;margin:6px 0 2px;text-align:center;letter-spacing:.02em;
+  }
+  h1 .pink{color:var(--accent)}
+  .sub{text-align:center;color:var(--muted);font-size:14px;margin:0 0 14px}
+  .card{background:var(--card);border:2px solid var(--line);border-radius:26px;box-shadow:var(--shadow);padding:14px}
+  /* HUD */
+  .hud{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+  .hud .stat{
+    flex:0 0 auto;background:var(--arena1);border:2px solid var(--line);border-radius:16px;
+    padding:6px 12px;text-align:center;min-width:74px;
+  }
+  .stat .num{font-family:"ZCOOL KuaiLe",sans-serif;font-size:22px;line-height:1;color:var(--accent)}
+  .stat .lab{font-size:11px;color:var(--muted);margin-top:3px}
+  .moodbox{flex:1;min-width:0}
+  .moodtop{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;margin-bottom:5px}
+  .moodtop b{font-size:14px}
+  .moodtop span{color:var(--muted);font-variant-numeric:tabular-nums}
+  .moodbar{height:18px;border-radius:999px;background:var(--arena2);border:2px solid var(--line);overflow:hidden;position:relative}
+  .moodfill{
+    height:100%;width:0%;border-radius:999px;
+    background:linear-gradient(90deg,var(--accent2),var(--accent),var(--gold));
+    transition:width .35s cubic-bezier(.34,1.56,.64,1);
+    position:relative;
+  }
+  .moodfill::after{content:"";position:absolute;inset:2px 4px auto 4px;height:5px;border-radius:99px;background:rgba(255,255,255,.55)}
+  .iconbtn{
+    flex:0 0 auto;width:44px;height:44px;border-radius:14px;border:2px solid var(--line);
+    background:var(--arena1);color:var(--ink);font-size:19px;cursor:pointer;display:grid;place-items:center;
+  }
+  .iconbtn:active{transform:scale(.94)}
+  /* Arena */
+  .arena{
+    position:relative;height:min(56dvh,520px);min-height:380px;border-radius:22px;overflow:hidden;
+    background:
+      radial-gradient(circle at 18% 22%, rgba(255,255,255,.8) 0 4px, transparent 5px),
+      radial-gradient(circle at 82% 34%, rgba(255,255,255,.7) 0 3px, transparent 4px),
+      radial-gradient(circle at 64% 12%, rgba(255,255,255,.6) 0 5px, transparent 6px),
+      linear-gradient(180deg,var(--arena1),var(--arena2));
+    border:2px solid var(--line);
+    touch-action:manipulation;user-select:none;
+  }
+  .ground{position:absolute;left:0;right:0;bottom:0;height:54px;background:linear-gradient(180deg,transparent,rgba(255,93,143,.18));pointer-events:none}
+  .item{
+    position:absolute;left:0;top:0;width:58px;height:58px;margin:-29px 0 0 -29px;border:none;cursor:pointer;padding:0;
+    background:rgba(255,255,255,.92);border-radius:50%;
+    box-shadow:0 6px 16px rgba(214,90,140,.28), inset 0 -4px 0 rgba(255,143,171,.35);
+    font-size:31px;line-height:58px;text-align:center;z-index:3;
+    will-change:transform;
+  }
+  .item.bad{background:#e9e4f5;box-shadow:0 6px 16px rgba(90,70,140,.3), inset 0 -4px 0 rgba(139,111,216,.35)}
+  .item.rare{background:#fff3cf;box-shadow:0 0 0 3px var(--gold),0 8px 20px rgba(255,183,3,.45)}
+  .float{
+    position:absolute;z-index:6;pointer-events:none;font-family:"ZCOOL KuaiLe",sans-serif;
+    font-size:22px;color:var(--accent);text-shadow:0 2px 0 #fff;transform:translate(-50%,-50%);
+    animation:floatUp .85s ease-out forwards;white-space:nowrap;
+  }
+  .float.minus{color:var(--purple)}
+  @keyframes floatUp{to{transform:translate(-50%,-190%) scale(1.15);opacity:0}}
+  .burst{position:absolute;z-index:5;pointer-events:none;font-size:15px;transform:translate(-50%,-50%);animation:burst .7s ease-out forwards}
+  @keyframes burst{to{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(.4);opacity:0}}
+  /* Mascot */
+  .mascot{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);width:158px;z-index:4;pointer-events:none;text-align:center}
+  .mascot svg{width:100%;height:auto;display:block;filter:drop-shadow(0 8px 10px rgba(214,90,140,.25))}
+  .mascot.happy svg{animation:bounce .55s ease}
+  .mascot.hug svg{animation:hug .7s ease}
+  @keyframes bounce{0%{transform:translateY(0)}35%{transform:translateY(-16px) rotate(-3deg)}70%{transform:translateY(2px) rotate(2deg)}100%{transform:translateY(0)}}
+  @keyframes hug{0%{transform:scale(1)}40%{transform:scale(1.12,.9)}70%{transform:scale(.96,1.05)}100%{transform:scale(1)}}
+  .bubble{
+    position:absolute;left:50%;bottom:158px;transform:translateX(-50%) scale(.9);z-index:5;
+    background:var(--bubble);border:2px solid var(--line);border-radius:18px;padding:8px 14px;
+    font-size:15px;font-weight:600;white-space:nowrap;max-width:92%;
+    box-shadow:0 8px 18px rgba(214,90,140,.2);opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;
+  }
+  .bubble.show{opacity:1;transform:translateX(-50%) scale(1)}
+  .bubble::after{content:"";position:absolute;left:50%;bottom:-9px;width:14px;height:14px;background:var(--bubble);
+    border-right:2px solid var(--line);border-bottom:2px solid var(--line);transform:translateX(-50%) rotate(45deg)}
+  .combo{
+    position:absolute;top:12px;left:50%;transform:translateX(-50%) scale(.8);z-index:6;pointer-events:none;
+    font-family:"ZCOOL KuaiLe",sans-serif;font-size:26px;color:var(--gold);
+    text-shadow:0 2px 0 #fff,0 4px 10px rgba(255,183,3,.5);opacity:0;transition:opacity .2s,transform .2s;white-space:nowrap;
+  }
+  .combo.show{opacity:1;transform:translateX(-50%) scale(1)}
+  /* Overlay */
+  .overlay{
+    position:absolute;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    text-align:center;padding:24px;background:rgba(255,240,246,.72);backdrop-filter:blur(3px);
+  }
+  @media (prefers-color-scheme: dark){.overlay{background:rgba(43,21,48,.72)}}
+  .overlay[hidden]{display:none}
+  .overlay h2{font-family:"ZCOOL KuaiLe",sans-serif;font-size:clamp(26px,6.5vw,36px);margin:0 0 8px;line-height:1.25}
+  .overlay p{margin:0 0 16px;color:var(--muted);font-size:15px;line-height:1.7;max-width:400px}
+  .overlay p b{color:var(--accent)}
+  .bigbtn{
+    font-family:"ZCOOL KuaiLe",sans-serif;font-size:22px;letter-spacing:.04em;color:#fff;cursor:pointer;
+    background:linear-gradient(180deg,var(--accent2),var(--accent));border:none;border-radius:999px;
+    padding:14px 40px;box-shadow:0 8px 0 #d63d6e,0 16px 26px rgba(255,93,143,.4);transition:transform .1s,box-shadow .1s;
+  }
+  .bigbtn:active{transform:translateY(6px);box-shadow:0 2px 0 #d63d6e,0 8px 16px rgba(255,93,143,.4)}
+  .legend{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;margin-bottom:18px;font-size:13.5px;color:var(--muted)}
+  .legend span{background:var(--card);border:2px solid var(--line);border-radius:999px;padding:5px 12px}
+  .cert{
+    background:var(--card);border:3px dashed var(--accent2);border-radius:20px;padding:16px 20px;margin-bottom:16px;max-width:420px;width:100%;
+  }
+  .cert .t{font-family:"ZCOOL KuaiLe",sans-serif;font-size:24px;color:var(--accent)}
+  .cert .rows{display:flex;justify-content:space-around;margin-top:10px}
+  .cert .rows div b{display:block;font-size:24px;font-family:"ZCOOL KuaiLe",sans-serif}
+  .cert .rows div span{font-size:12px;color:var(--muted)}
+  .cert .line{margin-top:10px;font-size:14px;line-height:1.7}
+  .btnrow{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+  .ghostbtn{
+    font-size:16px;font-weight:700;color:var(--accent);cursor:pointer;background:var(--card);
+    border:2.5px solid var(--accent2);border-radius:999px;padding:12px 26px;
+  }
+  .ghostbtn:active{transform:scale(.96)}
+  /* Actions */
+  .actions{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+  .act{
+    position:relative;overflow:hidden;cursor:pointer;border-radius:20px;padding:14px 10px;text-align:center;
+    border:2.5px solid var(--line);background:var(--arena1);color:var(--ink);font-family:inherit;
+  }
+  .act .ico{font-size:30px;display:block;line-height:1.2}
+  .act .name{font-family:"ZCOOL KuaiLe",sans-serif;font-size:19px;display:block;margin-top:2px}
+  .act .desc{font-size:12px;color:var(--muted);display:block;margin-top:2px}
+  .act:active{transform:scale(.97)}
+  .act:disabled{opacity:.55;cursor:default}
+  .act .cd{position:absolute;left:0;bottom:0;height:5px;width:0;background:var(--accent);border-radius:99px}
+  .tip{text-align:center;color:var(--muted);font-size:13px;margin:14px 4px 0;line-height:1.7}
+  .rainheart{position:absolute;top:-40px;z-index:11;pointer-events:none;animation:rain linear forwards}
+  @keyframes rain{to{transform:translateY(640px) rotate(340deg);opacity:.15}}
+  @media (max-width:480px){
+    .hud{gap:7px}
+    .hud .stat{min-width:60px;padding:6px 7px}
+    .moodtop{font-size:12px}
+    .moodtop b{font-size:13px}
+  }
+  @media (prefers-reduced-motion: reduce){
+    .mascot.happy svg,.mascot.hug svg{animation:none}
+    .moodfill{transition:none}
+  }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <h1>哄她<span class="pink">开心</span>大作战</h1>
+  <p class="sub">她有点气鼓鼓的，快把甜甜的东西都送给她</p>
+
+  <section class="card" aria-label="游戏区">
+    <div class="hud">
+      <div class="stat"><div class="num" id="timeNum">45</div><div class="lab">剩余秒数</div></div>
+      <div class="moodbox">
+        <div class="moodtop"><b id="moodLabel">气鼓鼓</b><span id="moodPct">开心值 0%</span></div>
+        <div class="moodbar"><div class="moodfill" id="moodFill"></div></div>
+      </div>
+      <div class="stat"><div class="num" id="scoreNum">0</div><div class="lab">甜蜜分</div></div>
+      <button class="iconbtn" id="soundBtn" aria-label="开关声音">🔊</button>
+    </div>
+
+    <div class="arena" id="arena">
+      <div class="combo" id="combo"></div>
+      <div class="bubble" id="bubble">哼，不开心…</div>
+
+      <div class="mascot" id="mascot" aria-hidden="true">
+        <svg viewBox="0 0 200 175" role="img" aria-label="小羊">
+          <!-- ears -->
+          <ellipse cx="38" cy="72" rx="24" ry="13" fill="#f7c8d8" transform="rotate(-28 38 72)"/>
+          <ellipse cx="162" cy="72" rx="24" ry="13" fill="#f7c8d8" transform="rotate(28 162 72)"/>
+          <!-- fluffy wool -->
+          <g fill="#ffffff">
+            <circle cx="100" cy="42" r="34"/><circle cx="62" cy="56" r="28"/><circle cx="138" cy="56" r="28"/>
+            <circle cx="44" cy="88" r="24"/><circle cx="156" cy="88" r="24"/>
+            <circle cx="58" cy="122" r="24"/><circle cx="142" cy="122" r="24"/><circle cx="100" cy="132" r="27"/>
+          </g>
+          <!-- bow -->
+          <g>
+            <path d="M132 26 L156 12 L154 38 Z" fill="#ff5d8f"/>
+            <path d="M132 26 L112 10 L108 36 Z" fill="#ff8fab"/>
+            <circle cx="132" cy="26" r="8" fill="#ff5d8f"/>
+          </g>
+          <!-- face -->
+          <ellipse cx="100" cy="92" rx="46" ry="42" fill="#ffe3ec"/>
+          <ellipse cx="66" cy="106" rx="11" ry="7" fill="#ffb3c9"/>
+          <ellipse cx="134" cy="106" rx="11" ry="7" fill="#ffb3c9"/>
+          <!-- brows -->
+          <path id="browL" d="M66 74 L86 82" stroke="#8a5a72" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+          <path id="browR" d="M134 74 L114 82" stroke="#8a5a72" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+          <!-- eyes -->
+          <g id="eyesNormal">
+            <circle cx="78" cy="94" r="6" fill="#4a2545"/>
+            <circle cx="122" cy="94" r="6" fill="#4a2545"/>
+            <circle cx="80" cy="92" r="2" fill="#fff"/><circle cx="124" cy="92" r="2" fill="#fff"/>
+          </g>
+          <g id="eyesHappy" style="display:none" stroke="#4a2545" stroke-width="5" stroke-linecap="round" fill="none">
+            <path d="M68 96 Q78 84 88 96"/><path d="M112 96 Q122 84 132 96"/>
+          </g>
+          <g id="eyesHeart" style="display:none" fill="#ff5d8f">
+            <path d="M78 104 C64 92 66 80 74 80 C78 80 78 84 78 86 C78 84 78 80 82 80 C90 80 92 92 78 104Z"/>
+            <path d="M122 104 C108 92 110 80 118 80 C122 80 122 84 122 86 C122 84 122 80 126 80 C134 80 136 92 122 104Z"/>
+          </g>
+          <!-- mouth -->
+          <path id="mouth" d="M88 120 Q100 110 112 120" stroke="#c24b74" stroke-width="5" stroke-linecap="round" fill="none"/>
+          <!-- feet -->
+          <ellipse cx="72" cy="162" rx="15" ry="8" fill="#f7c8d8"/>
+          <ellipse cx="128" cy="162" rx="15" ry="8" fill="#f7c8d8"/>
+        </svg>
+      </div>
+      <div class="ground"></div>
+
+      <!-- Start -->
+      <div class="overlay" id="startOverlay">
+        <h2>她不开心啦 😤</h2>
+        <p>45 秒内点掉掉下来的<b>爱心和甜食</b>喂给她，把开心值哄满。<br>小心灰色的生气云，点到会扣分！</p>
+        <div class="legend">
+          <span>💗 爱心 +2</span><span>🍰🧋🍬 甜食 +3</span><span>⭐ 星星 +5</span><span>🌧️ 生气云 −3</span>
+        </div>
+        <button class="bigbtn" id="startBtn">开始哄她</button>
+      </div>
+
+      <!-- Time up -->
+      <div class="overlay" id="retryOverlay" hidden>
+        <h2>还差一点点… 🥺</h2>
+        <p id="retryText">她已经没那么气了，再哄一轮肯定行！</p>
+        <button class="bigbtn" id="retryBtn">再哄一轮</button>
+      </div>
+
+      <!-- Win -->
+      <div class="overlay" id="winOverlay" hidden>
+        <h2>哄好啦！她笑啦 🎉</h2>
+        <div class="cert">
+          <div class="t">💌 开心认证书</div>
+          <div class="rows">
+            <div><b id="certScore">0</b><span>甜蜜分</span></div>
+            <div><b id="certCaught">0</b><span>接住的甜蜜</span></div>
+            <div><b id="certCombo">0</b><span>最高连击</span></div>
+          </div>
+          <div class="line" id="certLine"></div>
+        </div>
+        <div class="btnrow">
+          <button class="bigbtn" id="againBtn">再哄一次</button>
+          <button class="ghostbtn" id="copyBtn">复制情话发给她</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="act" id="hugBtn" disabled>
+        <span class="ico">🤗</span><span class="name">抱抱她</span>
+        <span class="desc">开心值 +5 · 冷却 8 秒</span><span class="cd" id="hugCd"></span>
+      </button>
+      <button class="act" id="praiseBtn" disabled>
+        <span class="ico">💬</span><span class="name">夸夸她</span>
+        <span class="desc">开心值 +2 · 冷却 5 秒</span><span class="cd" id="praiseCd"></span>
+      </button>
+    </div>
+  </section>
+
+  <p class="tip">连着接住不漏掉能攒连击，连击越高甜蜜分越多。<br>实在哄不好？抱抱和夸夸轮流上，没有哄不好的女朋友。</p>
+</main>
+
+<script>
+(function(){
+  "use strict";
+  var arena = document.getElementById('arena');
+  var moodFill = document.getElementById('moodFill');
+  var moodPct = document.getElementById('moodPct');
+  var moodLabel = document.getElementById('moodLabel');
+  var timeNum = document.getElementById('timeNum');
+  var scoreNum = document.getElementById('scoreNum');
+  var bubble = document.getElementById('bubble');
+  var comboEl = document.getElementById('combo');
+  var mascot = document.getElementById('mascot');
+  var mouth = document.getElementById('mouth');
+  var browL = document.getElementById('browL'), browR = document.getElementById('browR');
+  var eyesNormal = document.getElementById('eyesNormal');
+  var eyesHappy = document.getElementById('eyesHappy');
+  var eyesHeart = document.getElementById('eyesHeart');
+  var startOverlay = document.getElementById('startOverlay');
+  var retryOverlay = document.getElementById('retryOverlay');
+  var winOverlay = document.getElementById('winOverlay');
+  var hugBtn = document.getElementById('hugBtn'), praiseBtn = document.getElementById('praiseBtn');
+  var hugCd = document.getElementById('hugCd'), praiseCd = document.getElementById('praiseCd');
+  var soundBtn = document.getElementById('soundBtn');
+
+  var PRAISES = [
+    '你今天也超好看的','生气都这么可爱','你笑起来最好看了',
+    '全世界你最重要','不气不气，我错啦','你是我最喜欢的人',
+    '抱抱就不气了好不好','你的开心比什么都重要','我陪你，一直陪你'
+  ];
+  var MILESTONES = [
+    {at:25, text:'哼…好像没那么气了'},
+    {at:50, text:'有点想笑了，忍住…'},
+    {at:75, text:'好啦好啦，快被你哄好了'},
+    {at:92, text:'就差一点点啦！'}
+  ];
+  var TYPES = [
+    {emoji:'💗', mood:2, score:10, weight:34},
+    {emoji:'💖', mood:2, score:10, weight:16},
+    {emoji:'🍰', mood:3, score:15, weight:13},
+    {emoji:'🧋', mood:3, score:15, weight:12},
+    {emoji:'🍬', mood:3, score:15, weight:11},
+    {emoji:'🌸', mood:3, score:15, weight:7},
+    {emoji:'⭐', mood:5, score:30, weight:4, rare:true},
+    {emoji:'🌧️', mood:-3, score:-15, weight:9, bad:true}
+  ];
+  var totalWeight = TYPES.reduce(function(s,t){return s+t.weight;},0);
+
+  var playing=false, mood=0, score=0, timeLeft=45, combo=0, maxCombo=0, caught=0;
+  var items=[], rafId=null, lastTs=0, spawnTimer=0, elapsed=0;
+  var milestonesHit={}, bubbleTimer=null, praiseIdx=0;
+  var hugReadyAt=0, praiseReadyAt=0;
+  var soundOn=true, audioCtx=null;
+
+  function pickType(){
+    var r=Math.random()*totalWeight;
+    for(var i=0;i<TYPES.length;i++){ r-=TYPES[i].weight; if(r<=0) return TYPES[i]; }
+    return TYPES[0];
+  }
+  function say(text, hold){
+    bubble.textContent=text;
+    bubble.classList.add('show');
+    clearTimeout(bubbleTimer);
+    bubbleTimer=setTimeout(function(){ bubble.classList.remove('show'); }, hold||2200);
+  }
+  function moodStage(){
+    if(mood>=100) return {label:'超开心！', mouth:'M84 112 Q100 132 116 112', brows:false, eyes:'heart'};
+    if(mood>=75) return {label:'快哄好啦', mouth:'M86 114 Q100 130 114 114', brows:false, eyes:'happy'};
+    if(mood>=50) return {label:'有点想笑', mouth:'M88 116 Q100 126 112 116', brows:false, eyes:'normal'};
+    if(mood>=25) return {label:'没那么气了', mouth:'M90 120 L110 120', brows:false, eyes:'normal'};
+    return {label:'气鼓鼓', mouth:'M88 122 Q100 112 112 122', brows:true, eyes:'normal'};
+  }
+  function render(){
+    var st=moodStage();
+    moodFill.style.width=Math.min(100,mood)+'%';
+    moodPct.textContent='开心值 '+Math.round(Math.min(100,mood))+'%';
+    moodLabel.textContent=st.label;
+    scoreNum.textContent=score;
+    timeNum.textContent=Math.max(0,Math.ceil(timeLeft));
+    mouth.setAttribute('d',st.mouth);
+    browL.style.display=browR.style.display=st.brows?'':'none';
+    eyesNormal.style.display=st.eyes==='normal'?'':'none';
+    eyesHappy.style.display=st.eyes==='happy'?'':'none';
+    eyesHeart.style.display=st.eyes==='heart'?'':'none';
+    if(combo>=3){ comboEl.textContent='连击 x'+combo+' 🔥'; comboEl.classList.add('show'); }
+    else comboEl.classList.remove('show');
+  }
+  function popSound(freq, dur, type){
+    if(!soundOn) return;
+    try{
+      if(!audioCtx) audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+      if(audioCtx.state==='suspended') audioCtx.resume();
+      var o=audioCtx.createOscillator(), g=audioCtx.createGain();
+      o.type=type||'sine'; o.frequency.value=freq;
+      g.gain.setValueAtTime(.18,audioCtx.currentTime);
+      g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+(dur||.15));
+      o.connect(g); g.connect(audioCtx.destination);
+      o.start(); o.stop(audioCtx.currentTime+(dur||.15));
+    }catch(e){}
+  }
+  function winSound(){
+    [523,659,784,1047,1319].forEach(function(f,i){
+      setTimeout(function(){ popSound(f,.35,'triangle'); }, i*130);
+    });
+  }
+  function floatText(x,y,text,minus){
+    var el=document.createElement('div');
+    el.className='float'+(minus?' minus':'');
+    el.textContent=text; el.style.left=x+'px'; el.style.top=y+'px';
+    arena.appendChild(el);
+    setTimeout(function(){ el.remove(); },900);
+  }
+  function burst(x,y,emoji){
+    for(var i=0;i<6;i++){
+      var el=document.createElement('div');
+      el.className='burst'; el.textContent=emoji;
+      el.style.left=x+'px'; el.style.top=y+'px';
+      var ang=(Math.PI*2*i)/6 + Math.random()*.5, dist=44+Math.random()*30;
+      el.style.setProperty('--dx', Math.cos(ang)*dist+'px');
+      el.style.setProperty('--dy', Math.sin(ang)*dist-18+'px');
+      arena.appendChild(el);
+      (function(node){ setTimeout(function(){ node.remove(); },750); })(el);
+    }
+  }
+  function addMood(delta, x, y){
+    mood=Math.max(0,Math.min(100,mood+delta));
+    MILESTONES.forEach(function(m){
+      if(mood>=m.at && !milestonesHit[m.at]){ milestonesHit[m.at]=true; say(m.text,2400); }
+    });
+    render();
+    if(mood>=100 && playing) win();
+  }
+  function bounceMascot(cls){
+    mascot.classList.remove('happy','hug');
+    void mascot.offsetWidth;
+    mascot.classList.add(cls||'happy');
+  }
+  function spawn(){
+    var t=pickType();
+    var W=arena.clientWidth;
+    var el=document.createElement('button');
+    el.className='item'+(t.bad?' bad':'')+(t.rare?' rare':'');
+    el.textContent=t.emoji;
+    el.setAttribute('aria-label', t.bad?'生气云，别点':'接住它');
+    var item={
+      el:el, type:t,
+      x:40+Math.random()*(W-80), y:-40,
+      vy:105+Math.random()*70+elapsed*1.6,
+      sway:Math.random()*Math.PI*2, swayAmp:10+Math.random()*22,
+      rot:(Math.random()-.5)*24, dead:false
+    };
+    el.addEventListener('pointerdown', function(ev){
+      ev.preventDefault();
+      catchItem(item);
+    });
+    arena.appendChild(el);
+    items.push(item);
+  }
+  function catchItem(item){
+    if(item.dead || !playing) return;
+    item.dead=true;
+    item.el.remove();
+    var t=item.type;
+    if(t.bad){
+      combo=0;
+      score=Math.max(0,score+t.score);
+      addMood(t.mood);
+      floatText(item.x,item.y,'哎呀，生气云 −3',true);
+      say('呜…更气了！',1600);
+      popSound(180,.25,'sawtooth');
+      if(navigator.vibrate) navigator.vibrate(60);
+    }else{
+      combo++; caught++;
+      if(combo>maxCombo) maxCombo=combo;
+      var bonus=combo>=8?3:(combo>=5?2:(combo>=3?1:0));
+      score+=t.score+bonus*5;
+      addMood(t.mood);
+      floatText(item.x,item.y,'+'+t.mood+(bonus?' 连击!':''));
+      burst(item.x,item.y, t.rare?'✨':'💗');
+      bounceMascot('happy');
+      popSound(620+Math.min(combo,12)*45,.14,'sine');
+    }
+    render();
+  }
+  function loop(ts){
+    if(!playing) return;
+    if(!lastTs) lastTs=ts;
+    var dt=Math.min(.05,(ts-lastTs)/1000);
+    lastTs=ts;
+    elapsed+=dt;
+    timeLeft-=dt;
+    spawnTimer-=dt;
+    var interval=Math.max(.42,.85-elapsed*.012);
+    if(spawnTimer<=0){ spawn(); spawnTimer=interval*(0.7+Math.random()*0.6); }
+    var H=arena.clientHeight;
+    items=items.filter(function(item){
+      if(item.dead) return false;
+      item.y+=item.vy*dt;
+      item.sway+=dt*2.4;
+      var x=item.x+Math.sin(item.sway)*item.swayAmp*.35;
+      item.el.style.transform='translate('+x+'px,'+item.y+'px) rotate('+item.rot+'deg)';
+      if(item.y>H-46){
+        item.el.remove();
+        if(!item.type.bad && combo>0){ combo=0; render(); }
+        return false;
+      }
+      return true;
+    });
+    updateCooldowns();
+    render();
+    if(timeLeft<=0){ timeUp(); return; }
+    rafId=requestAnimationFrame(loop);
+  }
+  function clearItems(){
+    items.forEach(function(i){ i.el.remove(); });
+    items=[];
+  }
+  function setActions(on){
+    hugBtn.disabled=!on; praiseBtn.disabled=!on;
+  }
+  function startRound(keepMood){
+    clearItems();
+    if(!keepMood){ mood=0; score=0; combo=0; maxCombo=0; caught=0; milestonesHit={}; }
+    timeLeft=45; elapsed=0; spawnTimer=0; lastTs=0;
+    hugReadyAt=0; praiseReadyAt=0;
+    startOverlay.hidden=true; retryOverlay.hidden=true; winOverlay.hidden=true;
+    playing=true;
+    setActions(true);
+    say(keepMood?'继续哄，我看着呢':'哼，哄我开心试试',2200);
+    render();
+    cancelAnimationFrame(rafId);
+    rafId=requestAnimationFrame(loop);
+  }
+  function timeUp(){
+    playing=false;
+    clearItems(); setActions(false);
+    render();
+    document.getElementById('retryText').textContent=
+      mood>=60 ? '她已经偷偷在笑了，再哄一轮肯定满格！' :
+      mood>=30 ? '她没那么气了，抱抱夸夸都用上，再来一轮！' :
+                 '她还气鼓鼓的…别讲道理，多喂甜食多抱抱！';
+    retryOverlay.hidden=false;
+    say('时间到啦…',2000);
+  }
+  function win(){
+    playing=false;
+    cancelAnimationFrame(rafId);
+    clearItems(); setActions(false);
+    score+=Math.ceil(timeLeft)*5;
+    render();
+    document.getElementById('certScore').textContent=score;
+    document.getElementById('certCaught').textContent=caught;
+    document.getElementById('certCombo').textContent=maxCombo;
+    document.getElementById('certLine').textContent=
+      '鉴定完毕：她已经完全不气了。奖励一个抱抱，记得兑现哦。';
+    winOverlay.hidden=false;
+    say('嘿嘿，不气啦！',3000);
+    bounceMascot('hug');
+    winSound();
+    if(navigator.vibrate) navigator.vibrate([40,60,40]);
+    heartRain();
+  }
+  function heartRain(){
+    var emojis=['💗','💖','🌸','✨','🍬'];
+    for(var i=0;i<36;i++){
+      (function(i){
+        setTimeout(function(){
+          var el=document.createElement('div');
+          el.className='rainheart';
+          el.textContent=emojis[i%emojis.length];
+          el.style.left=(Math.random()*96)+'%';
+          el.style.fontSize=(18+Math.random()*22)+'px';
+          el.style.animationDuration=(2.2+Math.random()*1.8)+'s';
+          arena.appendChild(el);
+          setTimeout(function(){ el.remove(); },4400);
+        }, i*90);
+      })(i);
+    }
+  }
+  function updateCooldowns(){
+    var now=performance.now();
+    var hLeft=Math.max(0,hugReadyAt-now), pLeft=Math.max(0,praiseReadyAt-now);
+    hugCd.style.width=(hLeft/8000*100)+'%';
+    praiseCd.style.width=(pLeft/5000*100)+'%';
+    if(playing){
+      hugBtn.disabled=hLeft>0;
+      praiseBtn.disabled=pLeft>0;
+    }
+  }
+  hugBtn.addEventListener('click', function(){
+    if(!playing || performance.now()<hugReadyAt) return;
+    hugReadyAt=performance.now()+8000;
+    bounceMascot('hug');
+    burst(arena.clientWidth/2, arena.clientHeight-130, '💗');
+    floatText(arena.clientWidth/2, arena.clientHeight-235, '抱抱 +5');
+    say('唔…抱紧一点',2000);
+    popSound(440,.25,'triangle');
+    setTimeout(function(){ popSound(660,.3,'triangle'); },120);
+    addMood(5);
+    updateCooldowns();
+  });
+  praiseBtn.addEventListener('click', function(){
+    if(!playing || performance.now()<praiseReadyAt) return;
+    praiseReadyAt=performance.now()+5000;
+    var line=PRAISES[praiseIdx%PRAISES.length]; praiseIdx++;
+    floatText(arena.clientWidth/2, arena.clientHeight-235, '夸夸 +2');
+    say('“'+line+'”',2600);
+    bounceMascot('happy');
+    popSound(880,.18,'sine');
+    addMood(2);
+    updateCooldowns();
+  });
+  document.getElementById('startBtn').addEventListener('click', function(){ popSound(660,.15,'triangle'); startRound(false); });
+  document.getElementById('retryBtn').addEventListener('click', function(){ startRound(true); });
+  document.getElementById('againBtn').addEventListener('click', function(){ startRound(false); });
+  document.getElementById('copyBtn').addEventListener('click', function(){
+    var btn=this;
+    var text='开心认证达成啦💗 不气了好不好？今天也要开开心心的，我一直陪你。';
+    function done(){ btn.textContent='复制好啦，去发给她'; setTimeout(function(){ btn.textContent='复制情话发给她'; },2600); }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done).catch(function(){ fallback(); });
+    }else fallback();
+    function fallback(){
+      var ta=document.createElement('textarea');
+      ta.value=text; ta.style.position='fixed'; ta.style.opacity='0';
+      document.body.appendChild(ta); ta.select();
+      try{ document.execCommand('copy'); done(); }catch(e){ btn.textContent='复制失败，长按情话试试'; }
+      ta.remove();
+    }
+  });
+  soundBtn.addEventListener('click', function(){
+    soundOn=!soundOn;
+    soundBtn.textContent=soundOn?'🔊':'🔇';
+    if(soundOn) popSound(660,.15,'triangle');
+  });
+  render();
+})();
+</script>
+</body>
+</html>
